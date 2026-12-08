@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# VDYUT EV Charging Stations (`evcsweb`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Public read-only EV charging station finder built on the VDYUT OCPI 2.2.1 map feed (`https://vdyut.in/map-feed`).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19 + TypeScript + Vite**
+- **Tailwind CSS v4 + shadcn/ui** (`base-nova` neutral theme) + **Lucide icons**
+- **TanStack Query** (`@tanstack/react-query`) + **Axios**
+- **React Leaflet + OpenStreetMap** (custom inline SVG `L.divIcon` markers)
 
-## React Compiler
+## Local Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Optional environment configuration (see `.env.example`):
+
+```env
+VITE_OCPI_BASE_URL=/api/ocpi
+```
+
+### Why the Vite Dev Proxy Exists (CORS)
+
+`https://api.vdyut.in/ocpi/2.2.1` does not return `Access-Control-Allow-Origin` or `Access-Control-Expose-Headers` headers to browser origins. During local development, `vite.config.ts` proxies `/api/ocpi/*` to `https://api.vdyut.in/ocpi/2.2.1` so browser requests stay same-origin and avoid CORS errors.
+
+## Production Deployment
+
+Because this is a static client-side SPA, one of the following is required in production:
+
+1. **Same-origin reverse proxy (recommended):** Serve the built `dist/` bundle and proxy `/api/ocpi/*` to `https://api.vdyut.in/ocpi/2.2.1/` from the same origin (e.g. Nginx, Cloudflare Worker, or Vercel/Netlify rewrites).
+2. **Direct API CORS configuration:** If pointing `VITE_OCPI_BASE_URL` directly at `https://api.vdyut.in/ocpi/2.2.1`, the API server must send:
+   - `Access-Control-Allow-Origin: <your-origin>`
+   - `Access-Control-Expose-Headers: Link, X-Total-Count, X-Limit` (required so client pagination can read the `Link: <...>; rel="next"` header)
+
+## Scripts
+
+- `npm run dev` — Start Vite dev server with OCPI proxy
+- `npm run build` — Type-check (`tsc -b`) and build production bundle (`vite build`)
+- `npm run lint` — Run `oxlint`
