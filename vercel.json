@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/ocpi/:path*",
+      "destination": "https://api.vdyut.in/ocpi/2.2.1/:path*"
+    }
+  ]
+}
